@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <h1 class="h3 fw-bold mb-4">{{ action }} новость</h1>
+    
+    <form method="post" enctype="multipart/form-data" class="card shadow-sm border-0 p-4">
+      {{ form.hidden_tag() }}
+
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          <strong>Проверьте форму:</strong>
+          <ul class="mb-0">
+            {% for field_name, errors in form.errors.items() %}
+              {% for error in errors %}
+                <li>{{ field_name }}: {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <div class="row mb-4">
+        <div class="col-md-6 mb-3 mb-md-0">
+          {{ form.category_id.label(class="form-label small text-muted fw-semibold") }}
+          {{ form.category_id(class="form-select") }}
+        </div>
+        
+        <!-- Блок с изображением -->
+        <div class="col-md-6">
+          <div class="mb-3">
+            {{ form.image_url.label(class="form-label small text-muted fw-semibold") }}
+            {{ form.image_url(class="form-control", placeholder="https://example.com/image.jpg") }}
+            {% for error in form.image_url.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          
+          <div class="mb-0">
+            {{ form.image_file.label(class="form-label small text-muted fw-semibold") }}
+            {{ form.image_file(class="form-control") }}
+            <div class="small text-muted mt-1">Если выбрать файл, он заменит ссылку выше.</div>
+            {% for error in form.image_file.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <!-- Превью текущей картинки при редактировании -->
+          {% if action == "Редактировать" and form.object and form.object.image_url %}
+            <div class="mt-3">
+              <small class="text-muted d-block mb-1">Текущее изображение:</small>
+              {% if form.object.image_url.startswith('uploads/') %}
+                <img src="{{ url_for('static', filename=form.object.image_url) }}" style="height: 80px; border-radius: 8px; object-fit: cover;" alt="Текущее фото">
+              {% else %}
+                <img src="{{ form.object.image_url }}" style="height: 80px; border-radius: 8px; object-fit: cover;" alt="Текущее фото">
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Блок публикации (Черновик / Опубликовано) -->
+      <div class="form-check p-3 bg-light rounded border mb-4">
+        {{ form.is_published(class="form-check-input ms-0 me-2") }}
+        {{ form.is_published.label(class="form-check-label fw-bold text-primary") }}
+        <div class="small text-muted mt-1 ms-4">Если галочка снята, новость сохранится в черновиках и не будет видна посетителям.</div>
+      </div>
+
+      <!-- Блоки переводов для каждого языка -->
+      {% for lang_code, lang_name in config.LANGUAGES.items() %}
+        <fieldset class="border rounded p-4 mb-4 bg-white">
+          <legend class="float-none w-auto px-2 fs-6 fw-bold text-primary text-uppercase">{{ lang_name }}</legend>
+
+          <div class="mb-3">
+            {{ form['title_' ~ lang_code].label(class="form-label small text-muted fw-semibold") }}
+            {{ form['title_' ~ lang_code](class="form-control", placeholder="Заголовок новости") }}
+            {% for error in form['title_' ~ lang_code].errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form['summary_' ~ lang_code].label(class="form-label small text-muted fw-semibold") }}
+            {{ form['summary_' ~ lang_code](class="form-control", rows=2, placeholder="Краткое описание для карточки") }}
+            {% for error in form['summary_' ~ lang_code].errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-0">
+            {{ form['body_' ~ lang_code].label(class="form-label small text-muted fw-semibold") }}
+            {{ form['body_' ~ lang_code](class="form-control", rows=6, placeholder="Полный текст новости") }}
+            {% for error in form['body_' ~ lang_code].errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+
+      <div class="d-flex gap-2 justify-content-end mt-4">
+        <a class="btn btn-outline-secondary px-4" href="{{ url_for('admin.dashboard') }}">Отмена</a>
+        {{ form.submit(class="btn btn-primary px-4") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

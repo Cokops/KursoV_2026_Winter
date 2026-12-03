@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Новости организации{% endblock %}</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Наш кастомный CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top py-3">
+  <div class="container">
+    <!-- Логотип/Название -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('public.index', lang=lang) }}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+      Общественная организация
+    </a>
+
+    <!-- Мобильное меню -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <div class="ms-auto d-flex flex-column flex-lg-row gap-2 align-items-lg-center mt-3 mt-lg-0">
+        
+        <!-- Переключатель языков -->
+        <div class="btn-group me-lg-3">
+          {% for code, name in config.LANGUAGES.items() %}
+            <a class="btn btn-sm {% if code == lang %}btn-primary{% else %}btn-outline-light{% endif %}"
+               href="?lang={{ code }}">{{ name }}</a>
+          {% endfor %}
+        </div>
+
+        <!-- Кнопки авторизации -->
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-sm btn-warning px-3" href="{{ url_for('admin.dashboard') }}">Панель управления</a>
+          <a class="btn btn-sm btn-outline-light px-3" href="{{ url_for('admin.logout') }}">Выйти</a>
+        {% else %}
+          <a class="btn btn-sm btn-outline-light px-3" href="{{ url_for('admin.login') }}">Вход для админа</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-5">
+  <!-- Уведомления -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center py-4 mt-auto">
+  <div class="container">
+    <p class="mb-0">© 2026 Общественная организация. Все права защищены.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
